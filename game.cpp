@@ -7,3 +7,8 @@ void Game_Init(Game *game)
     game->running = true;
     game->state = Menu;
 }
+
+void Game_Update(Game *game)
+{
+    game->score++;
+}

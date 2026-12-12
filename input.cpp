@@ -13,16 +13,17 @@ void Input_Update(InputState *input) // 更新
     Input_Clear(input);
     input->focusLost = false;
 
+    if (!IsWindow(GetHWnd()))
+    {
+        input->windowClose = true;
+        return;
+    }
+
     ExMessage msg;
     while (peekmessage(&msg, EX_MOUSE | EX_KEY | EX_WINDOW))
     {
         switch (msg.message)
         {
-        case WM_CLOSE:
-        {
-            input->windowClose = true;
-            break;
-        }
         case WM_KEYDOWN: // 按下的按键
         {
             int key = msg.vkcode;

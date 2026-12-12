@@ -10,4 +10,4 @@ render.hpp
 #include "game.hpp"
 #include "input.hpp"
 
-void Render_Game(const Game *game, const InputState *input);
+void Render_Game(Game *game, InputState *input);

@@ -5,6 +5,7 @@
 #include "render.hpp"
 #include <easyx.h>
 #include <iostream>
+#include <time.h>
 
 void DrawLoadingScreen()
 {
@@ -25,6 +26,9 @@ void DrawLoadingScreen()
 int main()
 {
     HWND hwnd = initgraph(SCREEN_W, SCREEN_H, EX_NOMINIMIZE);
+    int x = (GetSystemMetrics(SM_CXSCREEN) - SCREEN_W) / 2;
+    int y = (GetSystemMetrics(SM_CYSCREEN) - SCREEN_H) / 2;
+    MoveWindow(hwnd, x, y, SCREEN_W, SCREEN_H, true);
     SetWindowText(hwnd, "Gold Miner");
     BeginBatchDraw();
     DrawLoadingScreen();
@@ -34,13 +38,28 @@ int main()
 
     Game game;
     Game_Init(&game);
+    const clock_t frame = 1000 / FPS;
+    int startTime = 0;
+    int frameTime = 0;
 
-    while (!input.windowClose && !game.running)
+    while (!input.windowClose && game.running)
     {
+        startTime = clock();
+
         Input_Update(&input);
         if (input.windowClose)
             break;
-        
+
+        Game_Update(&game);
+        if (!game.running)
+            break;
+
+        Render_Game(&game, &input);
+        FlushBatchDraw();
+
+        frameTime = clock() - startTime;
+        if (frameTime > frame)
+            Sleep(frame - frameTime);
     }
 
     // Game_Shutdown(&game);

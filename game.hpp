@@ -24,8 +24,10 @@ enum GameState
 
 struct Game
 {
-    int running = 1;
+    bool running = true;
     GameState state = Menu;
+    int score = 0;
 };
 
-void Game_Init(Game *game); //初始化
+void Game_Init(Game *game);   // 初始化
+void Game_Update(Game *game); // 更新
