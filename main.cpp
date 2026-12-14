@@ -1,11 +1,11 @@
 
+#include <easyx.h>
+#include <stdio.h>
+#include <time.h>
 #include "common.hpp"
 #include "game.hpp"
 #include "input.hpp"
 #include "render.hpp"
-#include <easyx.h>
-#include <iostream>
-#include <time.h>
 
 void DrawLoadingScreen()
 {
@@ -23,8 +23,24 @@ void DrawLoadingScreen()
     FlushBatchDraw();
 }
 
+void Time_Control(DWORD frameStart)
+{
+    DWORD elapsed = GetTickCount() - frameStart;
+    if (elapsed < FRAME_TIME)
+    {
+        DWORD sleepTime = FRAME_TIME - elapsed;
+        if (sleepTime > 2)        // 剩余时间太小时 Sleep 不可靠
+            Sleep(sleepTime - 1); // 留 1 ms 余量，避免睡过头
+        // 用忙等待把最后一点时间补齐
+        while (GetTickCount() - frameStart < FRAME_TIME)
+            ;
+    }
+}
+
 int main()
 {
+    srand((unsigned)time(NULL));
+
     HWND hwnd = initgraph(SCREEN_W, SCREEN_H, EX_NOMINIMIZE);
     int x = (GetSystemMetrics(SM_CXSCREEN) - SCREEN_W) / 2;
     int y = (GetSystemMetrics(SM_CYSCREEN) - SCREEN_H) / 2;
@@ -38,28 +54,24 @@ int main()
 
     Game game;
     Game_Init(&game);
-    const clock_t frame = 1000 / FPS;
-    int startTime = 0;
-    int frameTime = 0;
+    DWORD frameStart = GetTickCount();
 
     while (!input.windowClose && game.running)
     {
-        startTime = clock();
-
         Input_Update(&input);
         if (input.windowClose)
             break;
 
-        Game_Update(&game);
+        Game_Input_Update(&game, input);
         if (!game.running)
             break;
+        Game_Fixed_Update(&game, 1.0 / TARGET_FPS);
 
         Render_Game(&game, &input);
         FlushBatchDraw();
 
-        frameTime = clock() - startTime;
-        if (frameTime > frame)
-            Sleep(frame - frameTime);
+        Time_Control(frameStart);
+        frameStart = GetTickCount();
     }
 
     // Game_Shutdown(&game);

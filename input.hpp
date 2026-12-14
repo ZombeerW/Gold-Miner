@@ -19,7 +19,7 @@ struct InputState
     bool keyPressed[256] = {};  // 按键刚刚按下
     bool keyReleased[256] = {}; // 按键刚刚释放
 
-    Vec2 mouse = {0.0, 0.0};
+    Vec2 mouse = {0, 0};
     bool mouseDown = false;
     bool mousePressed = false;
     bool mouseReleased = false;

@@ -6,36 +6,48 @@ common.hpp
 ===================================*/
 #pragma once // 防止重复定义
 
+#include <windows.h> // DWORD / GetTickCount 等 Windows 类型
+
 // 窗口与布局
-constexpr int SCREEN_W = 1280;  // 客户区宽
-constexpr int SCREEN_H = 800;   // 客户区高
-constexpr int HUD_H = 96;       // 顶部信息栏高度
-constexpr int HUD_STRIP_Y = 96; // 目标进度条所在位置
-constexpr int GROUND_Y = 240;   // 地表线
-constexpr int MINE_LEFT = 18;   // 地下区域左边界
-constexpr int MINE_RIGHT = SCREEN_W - 18;
-constexpr int MINE_TOP = GROUND_Y + 8; // 地下区域上边界
-constexpr int MINE_BOTTOM = 758;       // 地下区域下边界（底部提示栏上方）
-constexpr int BOTTOM_H = 42;           // 底部操作提示栏高度
+const int SCREEN_W = 1280; // 窗口宽
+const int SCREEN_H = 800;  // 窗口高
+const int HUD_Y = 96;      // 顶部信息栏高度
+const int GROUND_Y = 240;  // 地表线
+const int MINE_Y = 758;    // 地下区域边界（底部提示栏上方）
 
-constexpr int FPS = 60; // 帧数
+// 帧数
+const int TARGET_FPS = 120;
+const DWORD FRAME_TIME = 1000.0 / TARGET_FPS;
 
-constexpr float PI_F = 3.14159265358979323846f;
+// 字体
+inline const char *DEFAULT_FONT = "Consolas";
+
+const double PI = 3.14159265358979323846f;
+
+// 钩子
+const int HOOK_X = SCREEN_W / 2;
+const int HOOK_Y = GROUND_Y - 20;
+const int MAX_LEN = 600;                // 最大长度
+const int MIN_LEN = 60;                 // 最短长度
+const double ORI_SPEED = 600.0;         // 出钩速度
+const double DEGREE = 70.0;             // 摆动角度
+const double AMP = DEGREE * PI / 180.0; // 摆动弧度
+const double OMEGA = 2.0;               // 角速度
 
 // 二维坐标及其运算
 struct Vec2
 {
-    float x = 0.0f;
-    float y = 0.0f;
+    int x = 0;
+    int y = 0;
 
     Vec2() = default;
-    Vec2(float px, float py) : x(px), y(py) {}
+    Vec2(int px, int py) : x(px), y(py) {}
 };
 
 inline Vec2 operator+(const Vec2 &a, const Vec2 &b) { return Vec2(a.x + b.x, a.y + b.y); }
 inline Vec2 operator-(const Vec2 &a, const Vec2 &b) { return Vec2(a.x - b.x, a.y - b.y); }
-inline Vec2 operator*(const Vec2 &a, float s) { return Vec2(a.x * s, a.y * s); }
-inline Vec2 operator/(const Vec2 &a, float s) { return s == 0.0f ? a : Vec2(a.x / s, a.y / s); }
+inline Vec2 operator*(const Vec2 &a, int s) { return Vec2(a.x * s, a.y * s); }
+inline Vec2 operator/(const Vec2 &a, int s) { return s == 0.0f ? a : Vec2(a.x / s, a.y / s); }
 inline Vec2 &operator+=(Vec2 &a, const Vec2 &b)
 {
     a.x += b.x;
@@ -48,7 +60,7 @@ inline Vec2 &operator-=(Vec2 &a, const Vec2 &b)
     a.y -= b.y;
     return a;
 }
-inline Vec2 &operator*=(Vec2 &a, float s)
+inline Vec2 &operator*=(Vec2 &a, int s)
 {
     a.x *= s;
     a.y *= s;
@@ -56,7 +68,7 @@ inline Vec2 &operator*=(Vec2 &a, float s)
 }
 
 // 矩形及其运算
-struct RectI
+struct Rect
 {
     int x = 0; // 左上角x
     int y = 0; // 左上角y

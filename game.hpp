@@ -19,7 +19,9 @@ game.hpp
 enum GameState
 {
     Closed,
-    Menu
+    Menu,
+    Help,
+    Play
 };
 
 struct Game
@@ -27,7 +29,12 @@ struct Game
     bool running = true;
     GameState state = Menu;
     int score = 0;
+    int selectedMenu = 0; // menu界面选择的选项
+    float stateTime = 0.0;
+
+    Hook hook;
 };
 
-void Game_Init(Game *game);   // 初始化
-void Game_Update(Game *game); // 更新
+void Game_Init(Game *game);         // 初始化
+void Game_Input_Update(Game *game, InputState input); // 输入更新
+void Game_Fixed_Update(Game *game, float dt); // 固有更新

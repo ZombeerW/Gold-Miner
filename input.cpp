@@ -39,7 +39,26 @@ void Input_Update(InputState *input) // 更新
             input->keyDown[key] = false;
             break;
         }
-        
+        case WM_MOUSEMOVE:
+        {
+            input->mouse.x = msg.x;
+            input->mouse.y = msg.y;
+            break;
+        }
+        case WM_LBUTTONDOWN:
+        {
+            if (!input->mouseDown)
+                input->mousePressed = true;
+            input->mouseDown = true;
+            break;
+        }
+        case WM_LBUTTONUP:
+        {
+            if (input->mouseDown)
+                input->mouseReleased = true;
+            input->mouseDown = false;
+            break;
+        }
         }
     }
 }
