@@ -1,6 +1,7 @@
 
 #include <easyx.h>
 #include <stdio.h>
+#include <time.h>
 #include "game.hpp"
 #include "common.hpp"
 #include "render.hpp"
@@ -19,6 +20,20 @@ bool Mouse_In(Vec2 mouse, Rect button)
     return (mouse.x >= button.x && mouse.x <= button.right() && mouse.y >= button.y && mouse.y <= button.bottom());
 }
 
+void Start_Level(Game *game, int number)
+{
+    unsigned int seed = time(NULL);
+    Level_Init_State(&game->level, number, 0.0);
+    game->level.seed = seed;
+
+    Level_Build_Layout(number, seed, game->items);
+
+    game->selectedMenu = 3;
+    game->score = 0;
+    game->state = Play;
+    game->hook = Hook();
+    game->stateTime = 0.0f;
+}
 // 菜单状态更新
 void Menu_Update(Game *game, InputState input)
 {
@@ -36,9 +51,7 @@ void Menu_Update(Game *game, InputState input)
         {
         case 0:
         {
-            game->selectedMenu = 3;
-            game->score = 0;
-            game->state = Play;
+            Start_Level(game, 1);
             break;
         }
         case 1:
@@ -69,9 +82,9 @@ void Game_Input_Update(Game *game, InputState input)
     }
     case Help:
     {
-        if (input.Pressed(VK_ESCAPE) || input.Pressed(VK_RETURN) || input.Pressed(VK_SPACE))
+        if (input.Pressed(VK_ESCAPE))
         {
-            game->state = GameState::Menu;
+            game->state = Menu;
             game->stateTime = 0.0f;
         }
     }

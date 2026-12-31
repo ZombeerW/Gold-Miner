@@ -1,0 +1,89 @@
+
+#include "common.hpp"
+#include "level.hpp"
+#include <stdio.h>
+
+const int MAX_LEVEL = 5;
+const LevelConfig LEVELS[1] = {
+    {1, 650, 60.0, 15, 5, 5, 5},
+};
+
+void Level_Init_State(LevelState *level, int number, float bonusTime)
+{
+    level->number = number;
+    LevelConfig cfg = LEVELS[number - 1];
+    level->target = cfg.target;
+    level->itemNumber = cfg.itemCount;
+    level->timeLimit = cfg.timeLimit + bonusTime;
+    level->timeRemaining = level->timeLimit;
+    level->earned = 0;
+    level->goalReached = false;
+}
+
+ItemType Pick_Type(int *small, int *medium, int *large, int total)
+{
+
+    int roll = rand() % total;
+    printf("%d %d %d %d\n", *small, *medium, *large, total);
+    total--;
+    if (roll < *small)
+    {
+        (*small)--;
+        return SmallGold;
+    }
+    roll -= *small;
+    if (roll < *medium)
+    {
+        (*medium)--;
+        return MediumGold;
+    }
+    roll -= *medium;
+    (*large)--;
+    return LargeGold;
+}
+
+bool Position_Free(Item *items, int num, Vec2 pos, float radius)
+{
+    Item item;
+    for (int i = 0; i < num; i++)
+    {
+        item = items[i];
+        float minDist = item.radius * item.scale + radius * (1.0f + SCALE_RANGE) + 9.0f;
+        if (DistinationSqr(item.pos, pos) < minDist * minDist)
+            return false;
+    }
+    return true;
+}
+
+void Level_Build_Layout(int number, unsigned int seed, Item *items)
+{
+    int small = LEVELS[number - 1].smallGoldCount;
+    int medium = LEVELS[number - 1].mediumGoldCount;
+    int large = LEVELS[number - 1].largeGoldCount;
+    int total = LEVELS[number - 1].itemCount;
+
+    srand(seed);
+    for (int i = 0; i < total; i++)
+    {
+        ItemType type = Pick_Type(&small, &medium, &large, total - i);
+        int radius = ITEMS[type].radius;
+        int minX = MINE_LEFT + (int)radius + 14;
+        int maxX = MINE_RIGHT - (int)radius - 14;
+        int minY = MINE_TOP + (int)radius + 14;
+        int maxY = MINE_BOTTOM - (int)radius - 14;
+
+        Vec2 pos(0, 0);
+        pos.x = rand() % (maxX - minX) + minX;
+        pos.y = rand() % (maxY - minY) + minY;
+        while (!Position_Free(items, i, pos, radius))
+        {
+            pos.x = rand() % (maxX - minX) + minX;
+            pos.y = rand() % (maxY - minY) + minY;
+        }
+
+        Item item = Item_Create(type, pos, seed + i * 977 + number * 31);
+        items[i] = item;
+        printf("%d %d %.1f %.2f\n", item.pos.x, item.pos.y, item.radius, item.scale);
+    }
+    printf("Generate Success!\n");
+}

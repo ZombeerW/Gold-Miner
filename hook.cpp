@@ -20,7 +20,7 @@ void Hook_Update(Hook *hook, float dt)
     }
     case Extend:
     {
-        hook->len = hook->len + (int)(hook->speed * dt);
+        hook->len = hook->len + hook->speed * dt;
         if (hook->len > MAX_LEN)
         {
             hook->len = MAX_LEN;

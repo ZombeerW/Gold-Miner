@@ -33,8 +33,11 @@ struct Game
     float stateTime = 0.0;
 
     Hook hook;
+    LevelState level;
+    Item items[100];
+    int totalItems = 0;
 };
 
-void Game_Init(Game *game);         // 初始化
+void Game_Init(Game *game);                           // 初始化
 void Game_Input_Update(Game *game, InputState input); // 输入更新
-void Game_Fixed_Update(Game *game, float dt); // 固有更新
+void Game_Fixed_Update(Game *game, float dt);         // 固有更新

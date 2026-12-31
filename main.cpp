@@ -74,8 +74,6 @@ int main()
         frameStart = GetTickCount();
     }
 
-    // Game_Shutdown(&game);
-    // RestoreCloseHandler(hwnd);
     EndBatchDraw();
     closegraph();
     return 0;

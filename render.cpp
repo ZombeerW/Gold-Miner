@@ -85,7 +85,7 @@ void Draw_Menu(Game game, InputState *input)
     // 选项栏
     Rect panel{420, 340, 440, 350};
     Draw_Panel(panel, BROWN, BLACK, 16);
-    Draw_Centered_Text("Get Ready",
+    Draw_Centered_Text("Get Ready?",
                        Rect{panel.x, panel.y, panel.w, 50}, 24, WHITE, FW_BOLD, DEFAULT_FONT);
 
     // 按钮
@@ -95,8 +95,8 @@ void Draw_Menu(Game game, InputState *input)
         Draw_Button(Menu_Button_Box(i), labels[i], 26, (i == game.selectedMenu));
     }
 
-    Draw_Centered_Text("Press Up and Down to choose, Press Enter to confirm",
-                       Rect{panel.x, panel.y + 50, panel.w, 30}, 15, RGB(233, 212, 169), FW_NORMAL, DEFAULT_FONT);
+    Draw_Centered_Text("Click to start!",
+                       Rect{panel.x, panel.y + 40, panel.w, 30}, 22, RGB(233, 212, 169), FW_NORMAL, DEFAULT_FONT);
 }
 
 // 帮助
@@ -108,6 +108,20 @@ void Draw_Help(Game game, InputState *input)
     Draw_Centered_Text("Press ESC to go back", Rect{helpWindow.x, helpWindow.bottom() - 40, helpWindow.w, 40}, 32, BLACK, 15, DEFAULT_FONT);
 }
 
+void Draw_Item(Game game, Item item)
+{
+    switch (item.type)
+    {
+    case SmallGold:
+    case MediumGold:
+    case LargeGold:
+    {
+        Draw_Circle(item.pos, item.radius * item.scale, YELLOW, BLACK);
+        break;
+    }
+    }
+}
+
 // 游戏背景
 void Draw_World(Game game, InputState *input)
 {
@@ -117,6 +131,17 @@ void Draw_World(Game game, InputState *input)
     Draw_Panel(Rect{50, GROUND_Y, SCREEN_W - 100, MINE_Y - GROUND_Y}, RGB(118, 74, 44), RGB(118, 74, 44), 0); // 地2
     Draw_Hook(game.hook);                                                                                     // 钩子
     Draw_Panel(Rect{0, MINE_Y, SCREEN_W, SCREEN_H - MINE_Y}, BLUE, BLUE, 0);                                  // 底部状态栏
+
+    char showedScore[64];
+    snprintf(showedScore, sizeof(showedScore), "Score: %05d", game.score);
+    Draw_Text(showedScore, 40, 30, 30, WHITE, FW_BOLD, DEFAULT_FONT);
+
+    int itemNumber = game.level.itemNumber;
+    Item *items = game.items;
+    for (int i = 0; i < itemNumber; i++)
+    {
+        Draw_Item(game, items[i]);
+    }
 }
 
 void Render_Game(Game *game, InputState *input)
