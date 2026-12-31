@@ -17,6 +17,7 @@ const double ORI_SPEED = 600.0;         // 出钩速度
 const double DEGREE = 70.0;             // 摆动角度
 const double AMP = DEGREE * PI / 180.0; // 摆动弧度
 const double OMEGA = 2.0;               // 角速度
+const double HOOK_R = 4.0;             // 钩尖判定半径
 
 enum HookState
 {
@@ -34,8 +35,10 @@ struct Hook
     HookState state = Swing;
     // float stateTime = 0.0f;
     double speed = ORI_SPEED;
-};
 
+    int grabIndex = -1;    // 抓到物品的下标
+    bool returned = false; // 刚刚回来
+};
 
 void Hook_Update(Hook *hook, float dt);
 

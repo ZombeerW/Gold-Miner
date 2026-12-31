@@ -87,6 +87,7 @@ void Game_Input_Update(Game *game, InputState input)
             game->state = Menu;
             game->stateTime = 0.0f;
         }
+        break;
     }
     case Play:
     {
@@ -99,6 +100,33 @@ void Game_Input_Update(Game *game, InputState input)
         }
     }
     }
+}
+
+// 抓取更新
+void Grab_Update(Game *game)
+{
+    int minDistSqr = 0x7fffffff, minIndex = -1;
+
+    Hook hook = game->hook;
+    int itemNumber = game->level.itemNumber;
+    Item *items = game->items;
+    for (int i = 0; i < itemNumber; i++)
+        if (items[i].active && !items[i].grabbed)
+        {
+            float needDist = items[i].radius * items[i].scale + HOOK_R;
+            int distSqr = Distance_Sqr(hook.ropeTail, items[i].pos);
+            if (distSqr <= needDist * needDist && distSqr < minDistSqr)
+            {
+                minIndex = i;
+                minDistSqr = distSqr;
+            }
+        }
+    if (minIndex == -1)
+        return;
+    items[minIndex].grabbed = true;
+    game->hook.grabIndex = minIndex;
+    game->hook.state = Back;
+    game->hook.speed = ORI_SPEED / (1 + items[minIndex].weight);
 }
 
 // 固有状态更新（如动画）
@@ -117,8 +145,24 @@ void Game_Fixed_Update(Game *game, float dt)
         Hook_Update(&game->hook, dt);
         break;
     case Play:
-        // Play_Update(game, dt);
+        // Miner_Update(&game->miner, dt);
         Hook_Update(&game->hook, dt);
+        if (game->hook.state == Back && game->hook.grabIndex != -1)
+            game->items[game->hook.grabIndex].pos = game->hook.ropeTail;
+        if (game->hook.state == Extend && game->hook.len > MIN_LEN + 10)
+            Grab_Update(game);
+        if (game->hook.returned)
+        {
+            game->hook.returned = false;
+            int index = game->hook.grabIndex;
+            if (index == -1)
+                break;
+            game->score += game->items[index].value;
+            game->level.earned += game->items[index].value;
+            game->items[index].grabbed = false;
+            game->items[index].active = false;
+            game->hook.grabIndex = -1;
+        }
         break;
     }
 }

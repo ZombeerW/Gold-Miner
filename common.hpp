@@ -60,7 +60,7 @@ inline Vec2 &operator*=(Vec2 &a, int s)
     a.y *= s;
     return a;
 }
-inline float DistinationSqr(Vec2 a, Vec2 b)
+inline float Distance_Sqr(Vec2 a, Vec2 b)
 {
     return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
 }

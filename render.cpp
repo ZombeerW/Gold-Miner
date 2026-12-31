@@ -139,9 +139,10 @@ void Draw_World(Game game, InputState *input)
     int itemNumber = game.level.itemNumber;
     Item *items = game.items;
     for (int i = 0; i < itemNumber; i++)
-    {
-        Draw_Item(game, items[i]);
-    }
+        if (items[i].active)
+        {
+            Draw_Item(game, items[i]);
+        }
 }
 
 void Render_Game(Game *game, InputState *input)

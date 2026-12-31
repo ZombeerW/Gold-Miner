@@ -35,6 +35,8 @@ void Hook_Update(Hook *hook, float dt)
         {
             hook->len = MIN_LEN;
             hook->state = Swing;
+            hook->returned = true;
+            hook->speed = ORI_SPEED;
         }
         break;
     }
@@ -53,6 +55,7 @@ bool Set_Hook(Hook *hook)
 {
     if (hook->state != Swing)
         return false;
+    hook->speed = ORI_SPEED;
     hook->state = Extend;
     return true;
 }

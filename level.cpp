@@ -49,7 +49,7 @@ bool Position_Free(Item *items, int num, Vec2 pos, float radius)
     {
         item = items[i];
         float minDist = item.radius * item.scale + radius * (1.0f + SCALE_RANGE) + 9.0f;
-        if (DistinationSqr(item.pos, pos) < minDist * minDist)
+        if (Distance_Sqr(item.pos, pos) < minDist * minDist)
             return false;
     }
     return true;

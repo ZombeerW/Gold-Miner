@@ -35,7 +35,6 @@ struct Game
     Hook hook;
     LevelState level;
     Item items[100];
-    int totalItems = 0;
 };
 
 void Game_Init(Game *game);                           // 初始化

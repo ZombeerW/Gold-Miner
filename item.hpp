@@ -27,9 +27,9 @@ struct ItemConfig
 };
 
 const ItemConfig ITEMS[3] = {
-    {"SmallGold", 100, 0.55f, 24.0f},
-    {"MediumGold", 250, 1.30f, 36.0f},
-    {"LargeGold", 500, 2.80f, 50.0f}};
+    {"SmallGold", 100, 0.50f, 24.0f},
+    {"MediumGold", 250, 1.00f, 36.0f},
+    {"LargeGold", 500, 1.50f, 50.0f}};
 
 // 物品实例声明
 struct Item
