@@ -33,9 +33,6 @@ struct LevelState
     int itemNumber = 0;
     float timeLimit = 60.0f;
     float timeBonus = 0.0f;
-    float timeRemaining = 60.0f;
-    int earned = 0;
-    bool goalReached = false;
 };
 
 void Level_Init_State(LevelState *level, int number, float bonusTime); // 数量初始化

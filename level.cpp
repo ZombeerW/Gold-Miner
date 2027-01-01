@@ -18,9 +18,6 @@ void Level_Init_State(LevelState *level, int number, float bonusTime)
     level->itemNumber = cfg.itemCount;
     level->timeLimit = cfg.timeLimit + bonusTime;
     level->timeBonus = bonusTime;
-    level->timeRemaining = level->timeLimit;
-    level->earned = 0;
-    level->goalReached = false;
 }
 
 ItemType Pick_Type(int *small, int *medium, int *large, int *rock, int total)

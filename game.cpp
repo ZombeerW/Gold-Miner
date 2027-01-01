@@ -2,9 +2,12 @@
 #include <easyx.h>
 #include <stdio.h>
 #include <time.h>
+#include <math.h>
 #include "game.hpp"
 #include "common.hpp"
 #include "render.hpp"
+
+Game gameSnapshot;
 
 void Game_Init(Game *game)
 {
@@ -27,11 +30,20 @@ void Start_Level(Game *game, int number)
     Level_Build_Layout(number, seed, game->items);
 
     game->selectedMenu = 3;
-    game->score = 0;
     game->state = Introduce;
     game->hook = Hook();
+    game->remainTime = game->remainTime = ceil(game->level.timeLimit - game->stateTime);
+    game->bonusScore = 0;
     game->stateTime = 0.0f;
+
+    gameSnapshot = *game;
 }
+
+void Restart_Level(Game *game)
+{
+    *game = gameSnapshot;
+}
+
 // 菜单状态更新
 void Menu_Update(Game *game, InputState input)
 {
@@ -60,6 +72,70 @@ void Menu_Update(Game *game, InputState input)
         case 2:
         {
             game->running = false;
+            break;
+        }
+        }
+}
+
+// 过关菜单状态更新
+void Clear_Menu_Update(Game *game, InputState input)
+{
+    game->selectedMenu = 3;
+    for (int i = 0; i < 3; ++i)
+    {
+        if (Mouse_In(input.mouse, Menu_Button_Box(i)))
+            game->selectedMenu = i;
+    }
+
+    if (input.mousePressed)
+        switch (game->selectedMenu)
+        {
+        case 0:
+        {
+            game->score += game->bonusScore;
+            game->bonusScore = 0;
+            game->state = Shop;
+            break;
+        }
+        case 1:
+        {
+            Restart_Level(game);
+            break;
+        }
+        case 2:
+        {
+            Game_Init(game);
+            break;
+        }
+        }
+}
+
+// 失败菜单状态更新
+void Game_Over_Menu_Update(Game *game, InputState input)
+{
+    game->selectedMenu = 3;
+    for (int i = 0; i < 3; ++i)
+    {
+        if (Mouse_In(input.mouse, Menu_Button_Box(i)))
+            game->selectedMenu = i;
+    }
+
+    if (input.mousePressed)
+        switch (game->selectedMenu)
+        {
+        case 0:
+        {
+            Start_Level(game, 1);
+            break;
+        }
+        case 1:
+        {
+            Restart_Level(game);
+            break;
+        }
+        case 2:
+        {
+            Game_Init(game);
             break;
         }
         }
@@ -108,6 +184,16 @@ void Game_Input_Update(Game *game, InputState input)
         }
         break;
     }
+    case LevelClear:
+    {
+        Clear_Menu_Update(game, input);
+        break;
+    }
+    case GameOver:
+    {
+        Game_Over_Menu_Update(game, input);
+        break;
+    }
     }
 }
 
@@ -142,6 +228,7 @@ void Grab_Update(Game *game)
 void Game_Fixed_Update(Game *game, float dt)
 {
     game->stateTime += dt;
+    game->remainTime = ceil(game->level.timeLimit - game->stateTime);
     switch (game->state)
     {
     case Menu:
@@ -179,14 +266,35 @@ void Game_Fixed_Update(Game *game, float dt)
         {
             game->hook.returned = false;
             int index = game->hook.grabIndex;
-            if (index == -1)
-                break;
-            game->score += game->items[index].value;
-            game->level.earned += game->items[index].value;
-            game->items[index].grabbed = false;
-            game->items[index].active = false;
-            game->hook.grabIndex = -1;
+            if (index != -1)
+            {
+                game->score += game->items[index].value;
+                game->items[index].grabbed = false;
+                game->items[index].active = false;
+                game->hook.grabIndex = -1;
+            }
         }
+        if (game->score >= game->level.target)
+        {
+            game->state = LevelClear;
+            game->bonusScore = game->remainTime * 10;
+            game->stateTime = 0.0f;
+        }
+        else if (game->stateTime >= game->level.timeLimit)
+        {
+            game->state = GameOver;
+            game->stateTime = 0.0f;
+        }
+        break;
+    }
+    case LevelClear:
+    {
+        // Miner_Update(&game->miner, dt);
+        break;
+    }
+    case GameOver:
+    {
+        // Miner_Update(&game->miner, dt);
         break;
     }
     }

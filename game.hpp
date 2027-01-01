@@ -24,7 +24,8 @@ enum GameState
     Introduce,
     Play,
     LevelClear,
-    GameOver
+    GameOver,
+    Shop
 };
 
 struct Game
@@ -34,6 +35,8 @@ struct Game
     int score = 0;
     int selectedMenu = 0; // menu界面选择的选项
     float stateTime = 0.0;
+    int remainTime = 0;
+    int bonusScore = 0;
 
     Hook hook;
     LevelState level;

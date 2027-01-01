@@ -2,7 +2,6 @@
 #include <math.h>
 #include <stdio.h>
 #include "render.hpp"
-#include "hitbox.hpp"
 
 // 画方块 radius表示圆角半径，不填为0
 void Draw_Panel(Rect rect, COLORREF fill, COLORREF border, int radius = 0)
@@ -102,7 +101,6 @@ void Draw_Menu(Game game)
 {
     // 标题
     Draw_Centered_Text("GOLD MINER", Rect{0, 0, SCREEN_W, 200}, 96, YELLOW, FW_HEAVY, DEFAULT_FONT);
-    Draw_Hook(game.hook);
     // 选项栏
     Rect panel{420, 340, 440, 350};
     Draw_Panel(panel, BROWN, BLACK, 16);
@@ -128,6 +126,7 @@ void Draw_Help(Game game)
     Draw_Centered_Text("Press ESC to go back", Rect{helpWindow.x, helpWindow.bottom() - 40, helpWindow.w, 40}, 32, BLACK, 15, DEFAULT_FONT);
 }
 
+// 关卡介绍
 void Draw_Introduce(Game game)
 {
     int windowWidth = 700;
@@ -182,12 +181,12 @@ void Draw_HUD(Game game)
 
     // 分数
     char showedScore[64];
-    sprintf(showedScore, "Score: %05d", game.score);
+    sprintf(showedScore, "Score: %06d", game.score);
     Draw_Text(showedScore, 40, 30, 30, WHITE, FW_BOLD, DEFAULT_FONT);
 
     // 目标
     char showedTarget[64];
-    sprintf(showedTarget, "Target: %05d", game.level.target);
+    sprintf(showedTarget, "Target: %06d", game.level.target);
     Draw_Text(showedTarget, 80 + textwidth(showedScore), 30, 30, WHITE, FW_BOLD, DEFAULT_FONT);
 
     // 剩余时间]
@@ -201,9 +200,63 @@ void Draw_HUD(Game game)
     else
     {
         char showedTime[64];
-        int remainTime = ceil(game.level.timeLimit - game.stateTime);
+        int remainTime = game.remainTime;
         sprintf(showedTime, "Remaining Time: %02d:%02d", remainTime / 60, remainTime % 60);
         Draw_Text(showedTime, 1240 - textwidth(showedTime), 30, 30, (remainTime <= 10 && remainTime - (game.level.timeLimit - game.stateTime) < 0.5f) ? RED : WHITE, FW_BOLD, DEFAULT_FONT);
+    }
+}
+
+// 过关界面
+void Draw_Level_Clear(Game game)
+{
+    Draw_Centered_Text("Level Clear!", Rect{0, 0, SCREEN_W, 120}, 96, YELLOW, FW_HEAVY, DEFAULT_FONT);
+
+    // 分数
+    char showedScore[64];
+    settextstyle(48, 0, DEFAULT_FONT);
+    sprintf(showedScore, "Base Score : %6d", game.score);
+    Draw_Text(showedScore, SCREEN_W / 2 - textwidth("Base Score "), 120, 48, WHITE, FW_HEAVY, DEFAULT_FONT);
+    sprintf(showedScore, "Bonus Score : %6d = %ds * 10 ", game.bonusScore, game.bonusScore / 10);
+    Draw_Text(showedScore, SCREEN_W / 2 - textwidth("Bonus Score "), 180, 48, WHITE, FW_HEAVY, DEFAULT_FONT);
+    sprintf(showedScore, "Final Score : %6d", game.score + game.bonusScore);
+    Draw_Text(showedScore, SCREEN_W / 2 - textwidth("Final Score "), 240, 48, WHITE, FW_HEAVY, DEFAULT_FONT);
+
+    // 选项栏
+    Rect panel{420, 340, 440, 350};
+    Draw_Panel(panel, BROWN, BLACK, 16);
+    Draw_Centered_Text("Good Job!",
+                       Rect{panel.x, panel.y, panel.w, 50}, 24, WHITE, FW_BOLD, DEFAULT_FONT);
+
+    // 按钮
+    const char *labels[3] = {"To Shop", "Restart", "Back to Menu"};
+    for (int i = 0; i < 3; ++i)
+    {
+        Draw_Button(Menu_Button_Box(i), labels[i], 26, (i == game.selectedMenu));
+    }
+}
+
+// 失败界面
+void Draw_Game_Over(Game game)
+{
+    Draw_Centered_Text("Game Over!", Rect{0, 0, SCREEN_W, 120}, 96, YELLOW, FW_HEAVY, DEFAULT_FONT);
+
+    // 分数
+    char showedScore[64];
+    settextstyle(48, 0, DEFAULT_FONT);
+    sprintf(showedScore, "Final Score : %6d", game.score);
+    Draw_Text(showedScore, SCREEN_W / 2 - textwidth("Final Score "), 160, 48, WHITE, FW_HEAVY, DEFAULT_FONT);
+
+    // 选项栏
+    Rect panel{420, 340, 440, 350};
+    Draw_Panel(panel, BROWN, BLACK, 16);
+    Draw_Centered_Text("Try Harder!",
+                       Rect{panel.x, panel.y, panel.w, 50}, 24, WHITE, FW_BOLD, DEFAULT_FONT);
+
+    // 按钮
+    const char *labels[3] = {"New Game", "Restart", "Back to Menu"};
+    for (int i = 0; i < 3; ++i)
+    {
+        Draw_Button(Menu_Button_Box(i), labels[i], 26, (i == game.selectedMenu));
     }
 }
 
@@ -236,6 +289,17 @@ void Render_Game(Game *game, InputState *input)
     {
         Draw_World(*game);
         Draw_HUD(*game);
+        break;
+    }
+    case LevelClear:
+    {
+        Draw_Level_Clear(*game);
+        break;
+    }
+    case GameOver:
+    {
+        Draw_Game_Over(*game);
+        break;
     }
     }
 }
