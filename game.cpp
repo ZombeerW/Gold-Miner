@@ -7,7 +7,7 @@
 #include "common.hpp"
 #include "render.hpp"
 
-Game gameSnapshot;
+static Game gameSnapshot;
 
 void Game_Init(Game *game)
 {
@@ -32,11 +32,17 @@ void Start_Level(Game *game, int number)
     game->selectedMenu = 3;
     game->state = Introduce;
     game->hook = Hook();
-    game->remainTime = game->remainTime = ceil(game->level.timeLimit - game->stateTime);
     game->bonusScore = 0;
     game->stateTime = 0.0f;
+    game->remainTime = ceil(game->level.timeLimit - game->stateTime);
 
     gameSnapshot = *game;
+}
+
+void Start_New_Game(Game *game)
+{
+    game->score = 0;
+    Start_Level(game, 1);
 }
 
 void Restart_Level(Game *game)
@@ -125,7 +131,7 @@ void Game_Over_Menu_Update(Game *game, InputState input)
         {
         case 0:
         {
-            Start_Level(game, 1);
+            Start_New_Game(game);
             break;
         }
         case 1:

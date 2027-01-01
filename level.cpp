@@ -25,7 +25,6 @@ ItemType Pick_Type(int *small, int *medium, int *large, int *rock, int total)
 
     int roll = rand() % total;
     // printf("%d %d %d %d %d\n", *small, *medium, *large, *rock, total);
-    total--;
     if (roll < *small)
     {
         (*small)--;
