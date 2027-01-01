@@ -21,7 +21,10 @@ enum GameState
     Closed,
     Menu,
     Help,
-    Play
+    Introduce,
+    Play,
+    LevelClear,
+    GameOver
 };
 
 struct Game

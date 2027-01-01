@@ -4,8 +4,10 @@
 #include <stdio.h>
 
 const int MAX_LEVEL = 5;
+
+// number, target, time limit, total, small gold, medium gold, large gold, rock
 const LevelConfig LEVELS[1] = {
-    {1, 650, 60.0, 15, 5, 5, 5},
+    {1, 650, 60.0, 5 + 3 + 2 + 6, 5, 3, 2, 6},
 };
 
 void Level_Init_State(LevelState *level, int number, float bonusTime)
@@ -15,16 +17,17 @@ void Level_Init_State(LevelState *level, int number, float bonusTime)
     level->target = cfg.target;
     level->itemNumber = cfg.itemCount;
     level->timeLimit = cfg.timeLimit + bonusTime;
+    level->timeBonus = bonusTime;
     level->timeRemaining = level->timeLimit;
     level->earned = 0;
     level->goalReached = false;
 }
 
-ItemType Pick_Type(int *small, int *medium, int *large, int total)
+ItemType Pick_Type(int *small, int *medium, int *large, int *rock, int total)
 {
 
     int roll = rand() % total;
-    printf("%d %d %d %d\n", *small, *medium, *large, total);
+    // printf("%d %d %d %d %d\n", *small, *medium, *large, *rock, total);
     total--;
     if (roll < *small)
     {
@@ -38,8 +41,17 @@ ItemType Pick_Type(int *small, int *medium, int *large, int total)
         return MediumGold;
     }
     roll -= *medium;
-    (*large)--;
-    return LargeGold;
+    if (roll < *large)
+    {
+        (*large)--;
+        return LargeGold;
+    }
+    roll -= *large;
+    if (roll < *rock)
+    {
+        (*rock)--;
+        return Rock;
+    }
 }
 
 bool Position_Free(Item *items, int num, Vec2 pos, float radius)
@@ -60,12 +72,13 @@ void Level_Build_Layout(int number, unsigned int seed, Item *items)
     int small = LEVELS[number - 1].smallGoldCount;
     int medium = LEVELS[number - 1].mediumGoldCount;
     int large = LEVELS[number - 1].largeGoldCount;
+    int rock = LEVELS[number - 1].rockCount;
     int total = LEVELS[number - 1].itemCount;
 
     srand(seed);
     for (int i = 0; i < total; i++)
     {
-        ItemType type = Pick_Type(&small, &medium, &large, total - i);
+        ItemType type = Pick_Type(&small, &medium, &large, &rock, total - i);
         int radius = ITEMS[type].radius;
         int minX = MINE_LEFT + (int)radius + 14;
         int maxX = MINE_RIGHT - (int)radius - 14;
@@ -81,9 +94,9 @@ void Level_Build_Layout(int number, unsigned int seed, Item *items)
             pos.y = rand() % (maxY - minY) + minY;
         }
 
-        Item item = Item_Create(type, pos, seed + i * 977 + number * 31);
+        Item item = Item_Create(type, pos, seed + i * 977 + number * 31); // 种子用于随机朝向、大小和问号袋，但现在还没编
         items[i] = item;
-        printf("%d %d %.1f %.2f\n", item.pos.x, item.pos.y, item.radius, item.scale);
+        // printf("%d %d %.1f %.2f\n", item.pos.x, item.pos.y, item.radius, item.scale);
     }
     printf("Generate Success!\n");
 }

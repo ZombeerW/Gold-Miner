@@ -5,7 +5,6 @@
 #include "game.hpp"
 #include "common.hpp"
 #include "render.hpp"
-#include "hitbox.hpp"
 
 void Game_Init(Game *game)
 {
@@ -25,12 +24,11 @@ void Start_Level(Game *game, int number)
     unsigned int seed = time(NULL);
     Level_Init_State(&game->level, number, 0.0);
     game->level.seed = seed;
-
     Level_Build_Layout(number, seed, game->items);
 
     game->selectedMenu = 3;
     game->score = 0;
-    game->state = Play;
+    game->state = Introduce;
     game->hook = Hook();
     game->stateTime = 0.0f;
 }
@@ -89,6 +87,16 @@ void Game_Input_Update(Game *game, InputState input)
         }
         break;
     }
+    case Introduce:
+    {
+        // 跳过关卡介绍
+        if (game->stateTime > 0.7f && input.Pressed(VK_RETURN))
+        {
+            game->state = Play;
+            game->stateTime = 0.0f;
+        }
+        break;
+    }
     case Play:
     {
         if (input.Pressed(VK_SPACE))
@@ -98,6 +106,7 @@ void Game_Input_Update(Game *game, InputState input)
                 printf("hook!\n");
             }
         }
+        break;
     }
     }
 }
@@ -136,15 +145,30 @@ void Game_Fixed_Update(Game *game, float dt)
     switch (game->state)
     {
     case Menu:
+    {
         // Miner_Update(&game->miner, dt);
         Hook_Update(&game->hook, dt);
         break;
-
+    }
     case Help:
+    {
         // Miner_Update(&game->miner, dt);
         Hook_Update(&game->hook, dt);
         break;
+    }
+    case Introduce:
+    {
+        // Miner_Update(&game->miner, dt);
+        Hook_Update(&game->hook, dt);
+        if (game->stateTime >= 2.7f)
+        {
+            game->state = Play;
+            game->stateTime = 0.0f;
+        }
+        break;
+    }
     case Play:
+    {
         // Miner_Update(&game->miner, dt);
         Hook_Update(&game->hook, dt);
         if (game->hook.state == Back && game->hook.grabIndex != -1)
@@ -164,5 +188,6 @@ void Game_Fixed_Update(Game *game, float dt)
             game->hook.grabIndex = -1;
         }
         break;
+    }
     }
 }

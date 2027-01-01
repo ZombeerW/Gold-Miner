@@ -1,4 +1,5 @@
 #include <easyx.h>
+#include <math.h>
 #include <stdio.h>
 #include "render.hpp"
 #include "hitbox.hpp"
@@ -76,8 +77,28 @@ void Draw_Hook(Hook hook)
     Draw_Line(hook.ropeHead, hook.ropeTail, fill, thickness);
 }
 
+// 画物品
+void Draw_Item(Item item)
+{
+    switch (item.type)
+    {
+    case SmallGold:
+    case MediumGold:
+    case LargeGold:
+    {
+        Draw_Circle(item.pos, item.radius * item.scale, YELLOW, BLACK);
+        break;
+    }
+    case Rock:
+    {
+        Draw_Circle(item.pos, item.radius * item.scale, DARKGRAY, BLACK);
+        break;
+    }
+    }
+}
+
 // 菜单
-void Draw_Menu(Game game, InputState *input)
+void Draw_Menu(Game game)
 {
     // 标题
     Draw_Centered_Text("GOLD MINER", Rect{0, 0, SCREEN_W, 200}, 96, YELLOW, FW_HEAVY, DEFAULT_FONT);
@@ -95,12 +116,11 @@ void Draw_Menu(Game game, InputState *input)
         Draw_Button(Menu_Button_Box(i), labels[i], 26, (i == game.selectedMenu));
     }
 
-    Draw_Centered_Text("Click to start!",
-                       Rect{panel.x, panel.y + 40, panel.w, 30}, 22, RGB(233, 212, 169), FW_NORMAL, DEFAULT_FONT);
+    Draw_Centered_Text("Click to start!", Rect{panel.x, panel.y + 40, panel.w, 30}, 22, RGB(233, 212, 169), FW_NORMAL, DEFAULT_FONT);
 }
 
 // 帮助
-void Draw_Help(Game game, InputState *input)
+void Draw_Help(Game game)
 {
     Rect helpWindow = Rect{100, 100, SCREEN_W - 200, SCREEN_H - 200};
     Draw_Panel(helpWindow, YELLOW, BROWN, 44);
@@ -108,22 +128,37 @@ void Draw_Help(Game game, InputState *input)
     Draw_Centered_Text("Press ESC to go back", Rect{helpWindow.x, helpWindow.bottom() - 40, helpWindow.w, 40}, 32, BLACK, 15, DEFAULT_FONT);
 }
 
-void Draw_Item(Game game, Item item)
+void Draw_Introduce(Game game)
 {
-    switch (item.type)
+    int windowWidth = 700;
+    int windowHeight = 300;
+    Rect introduceWindow = Rect{(SCREEN_W - windowWidth) / 2, (SCREEN_H - windowHeight) / 2, windowWidth, windowHeight};
+    Draw_Panel(introduceWindow, BROWN, YELLOW, 32);
+
+    char showedlevel[64];
+    sprintf(showedlevel, "Level %d", game.level.number);
+    Draw_Centered_Text(showedlevel, Rect{introduceWindow.x, introduceWindow.y, introduceWindow.w, 100}, 54, WHITE, 18, DEFAULT_FONT);
+
+    settextstyle(44, 0, DEFAULT_FONT);
+    char showedTarget[64];
+    sprintf(showedTarget, "Target : %d", game.level.target);
+    Draw_Text(showedTarget, SCREEN_W / 2 - textwidth("Target "), introduceWindow.y + 100, 44, WHITE, 14, DEFAULT_FONT);
+
+    char showedTimeLimit[64];
+    if (game.level.timeBonus > 0.0f)
+        sprintf(showedTimeLimit, "Time Limit : %.1f + %.1fs", game.level.timeLimit - game.level.timeBonus, game.level.timeBonus);
+    else
+        sprintf(showedTimeLimit, "Time Limit : %.1fs", game.level.timeLimit);
+    Draw_Text(showedTimeLimit, SCREEN_W / 2 - textwidth("Time Limit "), introduceWindow.y + 180, 44, WHITE, 14, DEFAULT_FONT);
+
+    if (game.stateTime > 0.7f)
     {
-    case SmallGold:
-    case MediumGold:
-    case LargeGold:
-    {
-        Draw_Circle(item.pos, item.radius * item.scale, YELLOW, BLACK);
-        break;
-    }
+        Draw_Centered_Text("Press Enter to skip.", Rect{introduceWindow.x, introduceWindow.y + 250, introduceWindow.w, 50}, 32, LIGHTGRAY, 12, DEFAULT_FONT);
     }
 }
 
 // 游戏背景
-void Draw_World(Game game, InputState *input)
+void Draw_World(Game game)
 {
     Draw_Panel(Rect{0, 0, SCREEN_W, HUD_Y}, BLUE, BLUE, 0);                                                   // 顶部状态栏
     Draw_Panel(Rect{0, HUD_Y, SCREEN_W, GROUND_Y - HUD_Y}, LIGHTBLUE, LIGHTBLUE, 0);                          // 天空
@@ -132,17 +167,44 @@ void Draw_World(Game game, InputState *input)
     Draw_Hook(game.hook);                                                                                     // 钩子
     Draw_Panel(Rect{0, MINE_Y, SCREEN_W, SCREEN_H - MINE_Y}, BLUE, BLUE, 0);                                  // 底部状态栏
 
-    char showedScore[64];
-    snprintf(showedScore, sizeof(showedScore), "Score: %05d", game.score);
-    Draw_Text(showedScore, 40, 30, 30, WHITE, FW_BOLD, DEFAULT_FONT);
-
     int itemNumber = game.level.itemNumber;
     Item *items = game.items;
     for (int i = 0; i < itemNumber; i++)
         if (items[i].active)
         {
-            Draw_Item(game, items[i]);
+            Draw_Item(items[i]);
         }
+}
+
+// 游戏上方UI
+void Draw_HUD(Game game)
+{
+
+    // 分数
+    char showedScore[64];
+    sprintf(showedScore, "Score: %05d", game.score);
+    Draw_Text(showedScore, 40, 30, 30, WHITE, FW_BOLD, DEFAULT_FONT);
+
+    // 目标
+    char showedTarget[64];
+    sprintf(showedTarget, "Target: %05d", game.level.target);
+    Draw_Text(showedTarget, 80 + textwidth(showedScore), 30, 30, WHITE, FW_BOLD, DEFAULT_FONT);
+
+    // 剩余时间]
+    if (game.state == Introduce)
+    {
+        char showedTime[64];
+        int remainTime = game.level.timeLimit;
+        sprintf(showedTime, "Remaining Time: %02d:%02d", remainTime / 60, remainTime % 60);
+        Draw_Text(showedTime, 1240 - textwidth(showedTime), 30, 30, LIGHTBLUE, FW_BOLD, DEFAULT_FONT);
+    }
+    else
+    {
+        char showedTime[64];
+        int remainTime = ceil(game.level.timeLimit - game.stateTime);
+        sprintf(showedTime, "Remaining Time: %02d:%02d", remainTime / 60, remainTime % 60);
+        Draw_Text(showedTime, 1240 - textwidth(showedTime), 30, 30, (remainTime <= 10 && remainTime - (game.level.timeLimit - game.stateTime) < 0.5f) ? RED : WHITE, FW_BOLD, DEFAULT_FONT);
+    }
 }
 
 void Render_Game(Game *game, InputState *input)
@@ -155,17 +217,25 @@ void Render_Game(Game *game, InputState *input)
     {
     case Menu:
     {
-        Draw_Menu(*game, input);
+        Draw_Menu(*game);
         break;
     }
     case Help:
     {
-        Draw_Help(*game, input);
+        Draw_Help(*game);
+        break;
+    }
+    case Introduce:
+    {
+        Draw_World(*game);
+        Draw_HUD(*game);
+        Draw_Introduce(*game);
         break;
     }
     case Play:
     {
-        Draw_World(*game, input);
+        Draw_World(*game);
+        Draw_HUD(*game);
     }
     }
 }

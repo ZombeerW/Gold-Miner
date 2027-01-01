@@ -6,7 +6,7 @@ common.hpp
 ===================================*/
 #pragma once // 防止重复定义
 
-#include <windows.h> // DWORD / GetTickCount 等 Windows 类型
+#include <windows.h>
 
 // 窗口与布局
 const int SCREEN_W = 1280; // 窗口宽
@@ -14,6 +14,8 @@ const int SCREEN_H = 800;  // 窗口高
 const int HUD_Y = 96;      // 顶部信息栏高度
 const int GROUND_Y = 240;  // 地表线
 const int MINE_Y = 758;    // 地下区域边界（底部提示栏上方）
+
+// 物品生成区
 const int MINE_LEFT = 80;
 const int MINE_RIGHT = 1200;
 const int MINE_TOP = 300;
@@ -76,3 +78,9 @@ struct Rect
     int right() const { return x + w; }
     int bottom() const { return y + h; }
 };
+
+// 按钮碰撞箱
+inline Rect Menu_Button_Box(int index)
+{
+    return Rect{470, 424 + index * 82, 340, 60};
+}
