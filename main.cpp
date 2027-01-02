@@ -1,3 +1,4 @@
+int record = 0;
 
 #include <easyx.h>
 #include <stdio.h>
@@ -6,6 +7,8 @@
 #include "game.hpp"
 #include "input.hpp"
 #include "render.hpp"
+
+
 
 void DrawLoadingScreen()
 {
@@ -39,8 +42,6 @@ void Time_Control(DWORD frameStart)
 
 int main()
 {
-    srand((unsigned)time(NULL));
-
     HWND hwnd = initgraph(SCREEN_W, SCREEN_H, EX_NOMINIMIZE);
     int x = (GetSystemMetrics(SM_CXSCREEN) - SCREEN_W) / 2;
     int y = (GetSystemMetrics(SM_CYSCREEN) - SCREEN_H) / 2;

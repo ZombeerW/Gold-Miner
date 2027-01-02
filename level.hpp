@@ -22,6 +22,7 @@ struct LevelConfig
     int mediumGoldCount = 0;
     int largeGoldCount = 0;
     int rockCount = 0;
+    int diamondCout = 0;
 };
 
 // 关卡状态

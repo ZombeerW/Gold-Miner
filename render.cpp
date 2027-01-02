@@ -93,6 +93,11 @@ void Draw_Item(Item item)
         Draw_Circle(item.pos, item.radius * item.scale, DARKGRAY, BLACK);
         break;
     }
+    case Diamond:
+    {
+        Draw_Circle(item.pos, item.radius * item.scale, LIGHTBLUE, BLACK);
+        break;
+    }
     }
 }
 
@@ -101,6 +106,7 @@ void Draw_Menu(Game game)
 {
     // 标题
     Draw_Centered_Text("GOLD MINER", Rect{0, 0, SCREEN_W, 200}, 96, YELLOW, FW_HEAVY, DEFAULT_FONT);
+
     // 选项栏
     Rect panel{420, 340, 440, 350};
     Draw_Panel(panel, BROWN, BLACK, 16);
@@ -115,6 +121,15 @@ void Draw_Menu(Game game)
     }
 
     Draw_Centered_Text("Click to start!", Rect{panel.x, panel.y + 40, panel.w, 30}, 22, RGB(233, 212, 169), FW_NORMAL, DEFAULT_FONT);
+
+    // 记录
+    if (record)
+    {
+        settextstyle(44, 0, DEFAULT_FONT);
+        char showedTarget[64];
+        sprintf(showedTarget, "Record : %d", record);
+        Draw_Text(showedTarget, SCREEN_W / 2 - textwidth("Record "), 260, 44, WHITE, FW_HEAVY, DEFAULT_FONT);
+    }
 }
 
 // 帮助
@@ -228,7 +243,7 @@ void Draw_Level_Clear(Game game)
                        Rect{panel.x, panel.y, panel.w, 50}, 24, WHITE, FW_BOLD, DEFAULT_FONT);
 
     // 按钮
-    const char *labels[3] = {"To Shop", "Restart", "Back to Menu"};
+    const char *labels[3] = {"Next Level", "Restart", "Back to Menu"};
     for (int i = 0; i < 3; ++i)
     {
         Draw_Button(Menu_Button_Box(i), labels[i], 26, (i == game.selectedMenu));
@@ -250,6 +265,36 @@ void Draw_Game_Over(Game game)
     Rect panel{420, 340, 440, 350};
     Draw_Panel(panel, BROWN, BLACK, 16);
     Draw_Centered_Text("Try Harder!",
+                       Rect{panel.x, panel.y, panel.w, 50}, 24, WHITE, FW_BOLD, DEFAULT_FONT);
+
+    // 按钮
+    const char *labels[3] = {"New Game", "Restart", "Back to Menu"};
+    for (int i = 0; i < 3; ++i)
+    {
+        Draw_Button(Menu_Button_Box(i), labels[i], 26, (i == game.selectedMenu));
+    }
+}
+
+void Draw_Game_Clear(Game game)
+{
+    Draw_Centered_Text("Game Clear!", Rect{0, 0, SCREEN_W, 120}, 96, YELLOW, FW_HEAVY, DEFAULT_FONT);
+
+    // 分数
+    char showedScore[64];
+    settextstyle(48, 0, DEFAULT_FONT);
+    sprintf(showedScore, "Base Score : %6d", game.score);
+    Draw_Text(showedScore, SCREEN_W / 2 - textwidth("Base Score "), 120, 48, WHITE, FW_HEAVY, DEFAULT_FONT);
+    sprintf(showedScore, "Bonus Score : %6d = %ds * 10 ", game.bonusScore, game.bonusScore / 10);
+    Draw_Text(showedScore, SCREEN_W / 2 - textwidth("Bonus Score "), 180, 48, WHITE, FW_HEAVY, DEFAULT_FONT);
+    sprintf(showedScore, "Final Score : %6d", game.score + game.bonusScore);
+    Draw_Text(showedScore, SCREEN_W / 2 - textwidth("Final Score "), 240, 48, WHITE, FW_HEAVY, DEFAULT_FONT);
+    if (game.recordUpdate)
+        Draw_Text("New Record!", SCREEN_W / 2 + 20, 292, 40, YELLOW, FW_HEAVY, DEFAULT_FONT);
+
+    // 选项栏
+    Rect panel{420, 340, 440, 350};
+    Draw_Panel(panel, BROWN, BLACK, 16);
+    Draw_Centered_Text("Congratulations!",
                        Rect{panel.x, panel.y, panel.w, 50}, 24, WHITE, FW_BOLD, DEFAULT_FONT);
 
     // 按钮
@@ -299,6 +344,11 @@ void Render_Game(Game *game, InputState *input)
     case GameOver:
     {
         Draw_Game_Over(*game);
+        break;
+    }
+    case GameClear:
+    {
+        Draw_Game_Clear(*game);
         break;
     }
     }

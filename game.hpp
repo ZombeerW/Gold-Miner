@@ -7,7 +7,6 @@ game.hpp
 ========================================*/
 #pragma once
 
-#include "audio.hpp"
 #include "common.hpp"
 #include "hook.hpp"
 #include "input.hpp"
@@ -25,7 +24,8 @@ enum GameState
     Play,
     LevelClear,
     GameOver,
-    Shop
+    GameClear,
+    Shop,
 };
 
 struct Game
@@ -37,10 +37,11 @@ struct Game
     float stateTime = 0.0;
     int remainTime = 0;
     int bonusScore = 0;
+    bool recordUpdate = false;
 
     Hook hook;
     LevelState level;
-    Item items[100];
+    Item items[128];
 };
 
 void Game_Init(Game *game);                           // 初始化

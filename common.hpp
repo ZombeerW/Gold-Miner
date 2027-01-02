@@ -30,6 +30,9 @@ inline const char *DEFAULT_FONT = "Consolas";
 
 const double PI = 3.14159265358979323846f;
 
+// 记录
+extern int record;
+
 // 二维坐标及其运算
 struct Vec2
 {

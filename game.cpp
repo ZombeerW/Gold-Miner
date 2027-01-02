@@ -33,6 +33,7 @@ void Start_Level(Game *game, int number)
     game->state = Introduce;
     game->hook = Hook();
     game->bonusScore = 0;
+    game->recordUpdate = false;
     game->stateTime = 0.0f;
     game->remainTime = ceil(game->level.timeLimit - game->stateTime);
 
@@ -100,7 +101,8 @@ void Clear_Menu_Update(Game *game, InputState input)
         {
             game->score += game->bonusScore;
             game->bonusScore = 0;
-            game->state = Shop;
+            // game->state = Shop;
+            Start_Level(game, game->level.number + 1);
             break;
         }
         case 1:
@@ -118,6 +120,37 @@ void Clear_Menu_Update(Game *game, InputState input)
 
 // 失败菜单状态更新
 void Game_Over_Menu_Update(Game *game, InputState input)
+{
+    game->selectedMenu = 3;
+    for (int i = 0; i < 3; ++i)
+    {
+        if (Mouse_In(input.mouse, Menu_Button_Box(i)))
+            game->selectedMenu = i;
+    }
+
+    if (input.mousePressed)
+        switch (game->selectedMenu)
+        {
+        case 0:
+        {
+            Start_New_Game(game);
+            break;
+        }
+        case 1:
+        {
+            Restart_Level(game);
+            break;
+        }
+        case 2:
+        {
+            Game_Init(game);
+            break;
+        }
+        }
+}
+
+// 通关菜单状态更新
+void Game_Clear_Menu_Update(Game *game, InputState input)
 {
     game->selectedMenu = 3;
     for (int i = 0; i < 3; ++i)
@@ -199,6 +232,10 @@ void Game_Input_Update(Game *game, InputState input)
     {
         Game_Over_Menu_Update(game, input);
         break;
+    }
+    case GameClear:
+    {
+        Game_Clear_Menu_Update(game, input);
     }
     }
 }
@@ -282,9 +319,23 @@ void Game_Fixed_Update(Game *game, float dt)
         }
         if (game->score >= game->level.target)
         {
-            game->state = LevelClear;
-            game->bonusScore = game->remainTime * 10;
-            game->stateTime = 0.0f;
+            if (game->level.number == MAX_LEVELS)
+            {
+                game->state = GameClear;
+                game->bonusScore = game->remainTime * 10;
+                if (game->bonusScore + game->score > record)
+                {
+                    game->recordUpdate = true;
+                    record = game->bonusScore + game->score;
+                }
+                game->stateTime = 0.0f;
+            }
+            else
+            {
+                game->state = LevelClear;
+                game->bonusScore = game->remainTime * 10;
+                game->stateTime = 0.0f;
+            }
         }
         else if (game->stateTime >= game->level.timeLimit)
         {

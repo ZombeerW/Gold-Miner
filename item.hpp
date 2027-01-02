@@ -17,6 +17,7 @@ enum ItemType
     MediumGold,
     LargeGold,
     Rock,
+    Diamond,
 };
 
 // 物品模板声明
@@ -28,11 +29,12 @@ struct ItemConfig
     float radius;     // 碰撞圆形半径
 };
 
-const ItemConfig ITEMS[4] = {
+const ItemConfig ITEMS[5] = {
     {"SmallGold", 60, 0.5f, 24.0f},
     {"MediumGold", 100, 1.0f, 36.0f},
     {"LargeGold", 200, 1.8f, 50.0f},
-    {"Rock", 10, 3.0f, 40.0f}};
+    {"Rock", 10, 3.0f, 40.0f},
+    {"Diamond", 500, 0.6f, 20.0f}};
 
 // 物品实例声明
 struct Item

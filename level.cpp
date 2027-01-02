@@ -6,8 +6,12 @@
 const int MAX_LEVEL = 5;
 
 // number, target, time limit, total, small gold, medium gold, large gold, rock
-const LevelConfig LEVELS[1] = {
-    {1, 650, 60.0, 5 + 3 + 2 + 6, 5, 3, 2, 6},
+const LevelConfig LEVELS[5] = {
+    {1, 500, 60.0, 4 + 3 + 2 + 4 + 0, 4, 3, 2, 4, 0},
+    {2, 2000, 60.0, 6 + 4 + 2 + 6 + 1, 6, 4, 2, 6, 1},
+    {3, 4000, 60.0, 5 + 5 + 4 + 7 + 2, 5, 5, 4, 7, 2},
+    {4, 7000, 60.0, 6 + 6 + 5 + 8 + 3, 6, 6, 5, 8, 3},
+    {5, 10000, 60.0, 2 + 2 + 1 + 14 + 6, 2, 2, 1, 14, 6},
 };
 
 void Level_Init_State(LevelState *level, int number, float bonusTime)
@@ -20,7 +24,7 @@ void Level_Init_State(LevelState *level, int number, float bonusTime)
     level->timeBonus = bonusTime;
 }
 
-ItemType Pick_Type(int *small, int *medium, int *large, int *rock, int total)
+ItemType Pick_Type(int *small, int *medium, int *large, int *rock, int *diamond, int total)
 {
 
     int roll = rand() % total;
@@ -48,6 +52,9 @@ ItemType Pick_Type(int *small, int *medium, int *large, int *rock, int total)
         (*rock)--;
         return Rock;
     }
+    roll -= *rock;
+    (*diamond)--;
+    return Diamond;
 }
 
 bool Position_Free(Item *items, int num, Vec2 pos, float radius)
@@ -69,12 +76,12 @@ void Level_Build_Layout(int number, unsigned int seed, Item *items)
     int medium = LEVELS[number - 1].mediumGoldCount;
     int large = LEVELS[number - 1].largeGoldCount;
     int rock = LEVELS[number - 1].rockCount;
+    int diamond = LEVELS[number - 1].diamondCout;
     int total = LEVELS[number - 1].itemCount;
-
     srand(seed);
     for (int i = 0; i < total; i++)
     {
-        ItemType type = Pick_Type(&small, &medium, &large, &rock, total - i);
+        ItemType type = Pick_Type(&small, &medium, &large, &rock, &diamond, total - i);
         int radius = ITEMS[type].radius;
         int minX = MINE_LEFT + (int)radius + 14;
         int maxX = MINE_RIGHT - (int)radius - 14;
