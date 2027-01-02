@@ -3,8 +3,6 @@
 #include "level.hpp"
 #include <stdio.h>
 
-const int MAX_LEVEL = 5;
-
 // number, target, time limit, total, small gold, medium gold, large gold, rock
 const LevelConfig LEVELS[5] = {
     {1, 500, 60.0, 4 + 3 + 2 + 4 + 0, 4, 3, 2, 4, 0},

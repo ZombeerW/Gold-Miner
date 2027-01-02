@@ -236,6 +236,7 @@ void Game_Input_Update(Game *game, InputState input)
     case GameClear:
     {
         Game_Clear_Menu_Update(game, input);
+        break;
     }
     }
 }
@@ -245,14 +246,13 @@ void Grab_Update(Game *game)
 {
     int minDistSqr = 0x7fffffff, minIndex = -1;
 
-    Hook hook = game->hook;
     int itemNumber = game->level.itemNumber;
     Item *items = game->items;
     for (int i = 0; i < itemNumber; i++)
         if (items[i].active && !items[i].grabbed)
         {
             float needDist = items[i].radius * items[i].scale + HOOK_R;
-            int distSqr = Distance_Sqr(hook.ropeTail, items[i].pos);
+            int distSqr = Distance_Sqr(game->hook.ropeTail, items[i].pos);
             if (distSqr <= needDist * needDist && distSqr < minDistSqr)
             {
                 minIndex = i;
@@ -350,6 +350,11 @@ void Game_Fixed_Update(Game *game, float dt)
         break;
     }
     case GameOver:
+    {
+        // Miner_Update(&game->miner, dt);
+        break;
+    }
+    case GameClear:
     {
         // Miner_Update(&game->miner, dt);
         break;

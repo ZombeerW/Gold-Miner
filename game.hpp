@@ -12,8 +12,6 @@ game.hpp
 #include "input.hpp"
 #include "item.hpp"
 #include "level.hpp"
-#include "miner.hpp"
-#include "shop.hpp"
 
 enum GameState
 {
@@ -25,7 +23,6 @@ enum GameState
     LevelClear,
     GameOver,
     GameClear,
-    Shop,
 };
 
 struct Game

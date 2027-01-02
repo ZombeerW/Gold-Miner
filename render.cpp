@@ -68,6 +68,42 @@ void Draw_Button(Rect buttonSize, const char *text, int textSize, bool selected)
     Draw_Centered_Text(text, buttonSize, textSize, textColor, 15, DEFAULT_FONT);
 }
 
+// 画矿工
+void Draw_Miner(int centerX, int footY)
+{
+    const COLORREF skin = RGB(255, 206, 160);
+    const COLORREF coat = RGB(130, 82, 45);
+    const COLORREF inner = RGB(255, 232, 170);
+    const COLORREF pants = RGB(62, 74, 100);
+
+    // 腿
+    Draw_Line(Vec2{centerX - 12, footY - 36}, Vec2{centerX - 12, footY - 4}, pants, 8);
+    Draw_Line(Vec2{centerX + 12, footY - 36}, Vec2{centerX + 12, footY - 4}, pants, 8);
+
+    // 外套
+    Draw_Panel(Rect{centerX - 28, footY - 82, 56, 48}, coat, RGB(85, 52, 28), 14);
+
+    // 内衣
+    Draw_Panel(Rect{centerX - 11, footY - 80, 22, 44}, inner, inner, 6);
+
+    // 手臂
+    Draw_Line(Vec2{centerX - 24, footY - 72}, Vec2{centerX - 42, footY - 48}, coat, 8);
+    Draw_Line(Vec2{centerX + 24, footY - 72}, Vec2{centerX + 42, footY - 48}, coat, 8);
+
+    // 安全帽
+    Draw_Circle(Vec2{centerX, footY - 104}, 24, RGB(255, 198, 44), RGB(150, 100, 10));
+
+    // 脸
+    Draw_Circle(Vec2{centerX, footY - 94}, 18, skin, RGB(230, 170, 120));
+
+    // 头灯
+    Draw_Circle(Vec2{centerX, footY - 118}, 5, RGB(255, 248, 200), RGB(150, 100, 10));
+
+    // 眼睛
+    Draw_Circle(Vec2{centerX - 6, footY - 96}, 2, RGB(35, 25, 20), RGB(35, 25, 20));
+    Draw_Circle(Vec2{centerX + 6, footY - 96}, 2, RGB(35, 25, 20), RGB(35, 25, 20));
+}
+
 // 画钩子
 void Draw_Hook(Hook hook)
 {
@@ -107,6 +143,18 @@ void Draw_Menu(Game game)
     // 标题
     Draw_Centered_Text("GOLD MINER", Rect{0, 0, SCREEN_W, 200}, 96, YELLOW, FW_HEAVY, DEFAULT_FONT);
 
+    // 矿工
+    Draw_Miner(1000, 200);
+
+    // 记录
+    if (record)
+    {
+        settextstyle(44, 0, DEFAULT_FONT);
+        char showedTarget[64];
+        sprintf(showedTarget, "Record : %d", record);
+        Draw_Text(showedTarget, SCREEN_W / 2 - textwidth("Record "), 260, 44, WHITE, FW_HEAVY, DEFAULT_FONT);
+    }
+
     // 选项栏
     Rect panel{420, 340, 440, 350};
     Draw_Panel(panel, BROWN, BLACK, 16);
@@ -121,15 +169,6 @@ void Draw_Menu(Game game)
     }
 
     Draw_Centered_Text("Click to start!", Rect{panel.x, panel.y + 40, panel.w, 30}, 22, RGB(233, 212, 169), FW_NORMAL, DEFAULT_FONT);
-
-    // 记录
-    if (record)
-    {
-        settextstyle(44, 0, DEFAULT_FONT);
-        char showedTarget[64];
-        sprintf(showedTarget, "Record : %d", record);
-        Draw_Text(showedTarget, SCREEN_W / 2 - textwidth("Record "), 260, 44, WHITE, FW_HEAVY, DEFAULT_FONT);
-    }
 }
 
 // 帮助
@@ -178,9 +217,9 @@ void Draw_World(Game game)
     Draw_Panel(Rect{0, HUD_Y, SCREEN_W, GROUND_Y - HUD_Y}, LIGHTBLUE, LIGHTBLUE, 0);                          // 天空
     Draw_Panel(Rect{0, GROUND_Y, SCREEN_W, MINE_Y - GROUND_Y}, RGB(201, 151, 91), RGB(201, 151, 91), 0);      // 地1
     Draw_Panel(Rect{50, GROUND_Y, SCREEN_W - 100, MINE_Y - GROUND_Y}, RGB(118, 74, 44), RGB(118, 74, 44), 0); // 地2
-    Draw_Hook(game.hook);                                                                                     // 钩子
     Draw_Panel(Rect{0, MINE_Y, SCREEN_W, SCREEN_H - MINE_Y}, BLUE, BLUE, 0);                                  // 底部状态栏
-
+    Draw_Miner(HOOK_X, GROUND_Y);                                                                             // 矿工
+    Draw_Hook(game.hook);                                                                                     // 钩子
     int itemNumber = game.level.itemNumber;
     Item *items = game.items;
     for (int i = 0; i < itemNumber; i++)
@@ -203,6 +242,11 @@ void Draw_HUD(Game game)
     char showedTarget[64];
     sprintf(showedTarget, "Target: %06d", game.level.target);
     Draw_Text(showedTarget, 80 + textwidth(showedScore), 30, 30, WHITE, FW_BOLD, DEFAULT_FONT);
+
+    // 关卡
+    char showedNumber[64];
+    sprintf(showedNumber, "Level: %d / 5", game.level.number);
+    Draw_Text(showedNumber, (SCREEN_W - textwidth(showedNumber)) / 2, 30, 30, WHITE, FW_BOLD, DEFAULT_FONT);
 
     // 剩余时间]
     if (game.state == Introduce)
